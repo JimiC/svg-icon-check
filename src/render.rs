@@ -55,7 +55,12 @@ pub(crate) fn create_previews(
         };
         render_with_backgrounds(&tree, backgrounds, icon_width)?
             .save_png(temp_path)
-            .context("Cannot save image")?;
+            .with_context(|| {
+                format!(
+                    "Cannot save preview for SVG file: {}",
+                    normalize_display_path(&preview_job.svg).display()
+                )
+            })?;
 
         Ok(())
     })

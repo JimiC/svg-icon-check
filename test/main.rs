@@ -61,7 +61,9 @@ fn cli_generates_single_and_multiple_previews_and_manifest() -> anyhow::Result<(
         .arg("invalid")
         .output()?;
     assert!(!invalid.status.success());
-    assert!(String::from_utf8_lossy(&invalid.stderr).contains("pattern must contain {name}"));
+    let invalid_stderr = String::from_utf8_lossy(&invalid.stderr);
+    assert!(invalid_stderr.contains("pattern must contain {name}"));
+    assert!(!invalid_stderr.contains("Usage:"), "{invalid_stderr}");
 
     let mut too_many_backgrounds = Command::new(env!("CARGO_BIN_EXE_svg-icon-check"));
     too_many_backgrounds.arg(&first);

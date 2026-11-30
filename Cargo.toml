@@ -1,7 +1,7 @@
 [package]
 name = "svg-icon-check"
 description = "Small utility to check how an SVG icon looks like on different backgrounds"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 edition = "2024"
 rust-version = "1.85"

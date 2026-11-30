@@ -115,7 +115,7 @@ When changing related code, preserve these rules:
   custom-input order is otherwise preserved.
 - Theme mode partitions backgrounds using `LIGHT_THRESHOLD` in
   `src/constants.rs`.
-- Preview naming requires `{name}` and, in theme mode, `{mode}`; patterns may
+- Preview naming requires `{name}` and, in theme mode only, `{mode}`; patterns may
   not contain path separators or null characters.
 - Preview dimensions and image operations must handle overflow without unsafe
   casts or unchecked multiplication.

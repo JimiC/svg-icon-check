@@ -200,7 +200,8 @@ back; backups are retained if rollback itself fails.
 Use `-n` or `--name-pattern` to customize preview filenames. The pattern must
 contain `{name}`, which is replaced with the input filename without its
 extension. Each occurrence is replaced, and `.png` is appended automatically.
-Patterns cannot contain path separators or null characters.
+Patterns cannot contain path separators or null characters, and `{mode}` is
+only allowed with `--theme-mode`.
 
 ```bash
 # icon.svg becomes icon-preview.png

@@ -6,7 +6,14 @@ fn parses_and_validates_name_patterns() -> Result<(), Box<dyn std::error::Error>
     assert_eq!(cli.name_pattern, "{name}");
     assert!(cli.validate_name_pattern().is_ok());
 
-    for pattern in ["", "folder/{name}", "folder\\{name}", "bad\0{name}", "icon"] {
+    for pattern in [
+        "",
+        "folder/{name}",
+        "folder\\{name}",
+        "bad\0{name}",
+        "icon",
+        "{name}-{mode}",
+    ] {
         let cli = Cli::try_parse_from(["svg-icon-check", "icon.svg", "--name-pattern", pattern])?;
         assert!(cli.validate_name_pattern().is_err(), "{pattern:?}");
     }

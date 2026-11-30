@@ -524,9 +524,24 @@ fn reports_directory_inspection_and_rollback_failures() -> anyhow::Result<()> {
     });
     let error = finalize_output_with(&files, &missing_temp, output.clone())
         .err()
-        .context("directory inspection must fail")?;
-    assert!(error.to_string().contains("Cannot inspect output directory"));
-    assert!(format!("{error:#}").contains("injected filesystem failure"));
+        .context("uninspectable existing path must report the creation error")?;
+    assert!(error.to_string().contains("Cannot create output directory"));
+    assert_eq!(
+        error.root_cause().downcast_ref::<io::Error>().map(io::Error::kind),
+        Some(io::ErrorKind::AlreadyExists)
+    );
+    assert!(!output.exists());
+
+    let files = FaultyFileOps(|operation, path: &Path, _: &Path| {
+        if operation == Operation::CreateDir && path == root {
+            return Err(injected_error());
+        }
+        Ok(())
+    });
+    let error = finalize_output_with(&files, &missing_temp, output.clone())
+        .err()
+        .context("existing directory errors must be tolerated")?;
+    assert!(error.to_string().contains("Cannot read temp directory"));
     assert!(!output.exists());
 
     let files = FaultyFileOps(|operation, path: &Path, _: &Path| {

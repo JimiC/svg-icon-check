@@ -113,15 +113,28 @@ pub(crate) struct Cli {
 impl Cli {
     pub(crate) fn validate_name_pattern(&self) -> Result<(), Error> {
         parse_name_pattern(&self.name_pattern, self.preview.theme_mode).map_err(|message| {
-            Self::command().error(
+            arg_error(
                 error::ErrorKind::ValueValidation,
-                format!(
-                    "invalid value '{}' for '--name-pattern <NAME_PATTERN>': {message}",
-                    self.name_pattern
-                ),
+                &format!("invalid value '{}' for", self.name_pattern),
+                "--name-pattern <NAME_PATTERN>",
+                &message,
             )
         })
     }
+}
+
+// `Command::error` adds a `Usage:` line that clap's own invalid value errors omit.
+fn arg_error(kind: error::ErrorKind, prefix: &str, arg: &str, detail: &str) -> Error {
+    let command = Cli::command();
+    let literal = *command.get_styles().get_literal();
+    Error::raw(
+        kind,
+        format!(
+            "{prefix} '{literal}{arg}{literal:#}': {detail}\n\n\
+             For more information, try '{literal}--help{literal:#}'.\n"
+        ),
+    )
+    .with_cmd(&command)
 }
 
 fn parse_name_pattern(value: &str, theme_mode: bool) -> Result<(), String> {
@@ -135,6 +148,9 @@ fn parse_name_pattern(value: &str, theme_mode: bool) -> Result<(), String> {
     }
     if theme_mode && !value.contains("{mode}") {
         return Err("pattern must contain {mode} when --theme-mode is enabled".to_owned());
+    }
+    if !theme_mode && value.contains("{mode}") {
+        return Err("pattern can only contain {mode} when --theme-mode is enabled".to_owned());
     }
     Ok(())
 }
@@ -179,17 +195,12 @@ pub(crate) fn resolve_background_colors(
     white_last: bool,
 ) -> anyhow::Result<Vec<ColorU8>, Error> {
     if backgrounds.len() > MAX_BACKGROUNDS {
-        let command = Cli::command();
-        let literal = *command.get_styles().get_literal();
-        return Err(Error::raw(
+        return Err(arg_error(
             error::ErrorKind::TooManyValues,
-            format!(
-                "too many values for '{literal}--background <R,G,B>{literal:#}': \
-                 at most {MAX_BACKGROUNDS} background option occurrences are allowed\n\n\
-                 For more information, try '{literal}--help{literal:#}'.\n"
-            ),
-        )
-        .with_cmd(&command));
+            "too many values for",
+            "--background <R,G,B>",
+            &format!("at most {MAX_BACKGROUNDS} background option occurrences are allowed"),
+        ));
     }
 
     let mut backgrounds = backgrounds.to_vec();

@@ -133,6 +133,7 @@ fn reports_invalid_inputs_and_zero_sized_images() -> anyhow::Result<()> {
     let error = create_previews(&[valid_job()], &colors, 8, &dir.path().join("missing"))
         .err()
         .context("missing output directory must fail")?;
-    assert!(error.to_string().contains("Cannot save image"));
+    assert!(error.to_string().contains("Cannot save preview for SVG file"));
+    assert!(error.to_string().contains("valid.svg"));
     Ok(())
 }

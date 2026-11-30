@@ -142,17 +142,9 @@ fn finalize_output_with(
         {
             match files.create_dir(path) {
                 Ok(()) => created_dirs.push(path.to_path_buf()),
-                Err(error)
-                    if error.kind() == io::ErrorKind::AlreadyExists
-                        && files
-                            .metadata(path)
-                            .with_context(|| {
-                                format!(
-                                    "Cannot inspect output directory: {}",
-                                    normalize_display_path(path).display()
-                                )
-                            })?
-                            .is_dir() => {}
+                // Like `create_dir_all`, accept any error for an existing directory: some
+                // platforms report errors other than `AlreadyExists` in that case.
+                Err(_) if files.metadata(path).is_ok_and(|metadata| metadata.is_dir()) => {}
                 Err(error) => {
                     return Err(error).with_context(|| {
                         format!(
